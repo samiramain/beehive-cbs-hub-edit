@@ -59,4 +59,4 @@ The three versions differ only in media: the site loads pictures and videos from
 
 ## History
 
-This repository was the Beehive CBs Hub. The Beekeeper rebuild replaced it; the Beehive version is kept at the git tag `beehive-hub-before-rebuild` and in the original repository.
+This repository was the Beehive CBs Hub. The Beekeeper rebuild replaced it; the Beehive version is kept on the branch `beehive-hub-before-rebuild` and in the original repository.
