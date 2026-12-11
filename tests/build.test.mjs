@@ -1,0 +1,99 @@
+// Content and link checks: npm test
+// Builds the hub, then checks that every page, section link, anchor, picture and video it uses exists.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const { data, warnings } = await import('../scripts/build.mjs');
+
+const PAGES = ['home', 'start', 'videos', 'updates', 'task', 'record', 'satisfaction', 'rubric', 'country-fit', 'ranking', 'tags', 'hive-tool', 'common-errors', 'checklist', 'examples', 'qc', 'help', 'troubleshooting', 'guidelines'];
+const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+const G = (n) => data.guidelines.filter((g) => g.n === n)[0];
+
+/* Does "#route" lead somewhere, and does its section exist? */
+function resolves(route, anchor) {
+  const g = /^g(\d{1,2})(?:-(.+))?$/.exec(route);
+  if (g) {
+    const sec = G(+g[1]);
+    if (!sec) return `no guidelines section ${g[1]}`;
+    const a = g[2] || anchor;
+    if (a && !ids(sec.html).has(a)) return `no "${a}" in section ${g[1]}`;
+    return null;
+  }
+  if (PAGES.indexOf(route) < 0) return `no page "${route}"`;
+  if (anchor) {
+    const html = { start: data.md.start, 'common-errors': data.md.commonErrors, troubleshooting: data.md.troubleshooting, help: data.md.help }[route];
+    if (html && !ids(html).has(anchor)) return `no "${anchor}" on ${route}`;
+  }
+  return null;
+}
+
+test('the build has no warnings', () => {
+  assert.deepEqual(warnings, []);
+});
+
+test('all 14 guideline sections are there, with their sub-sections', () => {
+  assert.equal(data.guidelines.length, 14);
+  data.guidelines.forEach((g, i) => { assert.equal(g.n, i + 1); assert.ok(g.html.length > 500, `section ${g.n} is short`); });
+  assert.ok(G(6).subs.length >= 4 && G(12).subs.length >= 6);
+});
+
+test('every guide step has a title and words, and every “full rule” link resolves', () => {
+  for (const g of Object.values(data.guides)) {
+    assert.ok(g.title && g.summary && g.steps.length, g.id);
+    for (const [i, s] of g.steps.entries()) {
+      assert.ok(s.title && (s.text || s.list || s.visual), `${g.id} step ${i + 1}`);
+      if (s.more) assert.equal(resolves(s.more.route), null, `${g.id} step ${i + 1}: ${s.more.route}`);
+      if (s.visual && s.visual.kind === 'image') assert.ok(existsSync(join(ROOT, s.visual.src)), s.visual.src);
+      if (s.visual && s.visual.kind === 'video') assert.ok(data.site.videos.some((v) => v.id === s.visual.video), s.visual.video);
+    }
+    if (g.next) assert.equal(resolves(g.next.route), null, `${g.id} next: ${g.next.route}`);
+    if (g.video) assert.ok(data.site.videos.some((v) => v.id === g.video), g.video);
+  }
+});
+
+test('the decision helpers always reach an answer', () => {
+  for (const g of Object.values(data.guides)) {
+    if (!g.flow) continue;
+    const nodes = g.flow.nodes;
+    assert.ok(nodes[g.flow.start], `${g.id}: start node`);
+    for (const [id, node] of Object.entries(nodes)) {
+      if (node.result) { assert.ok(node.result.value && node.result.text, `${g.id}.${id}`); continue; }
+      assert.ok(node.q && node.options.length >= 2, `${g.id}.${id}`);
+      for (const o of node.options) assert.ok(nodes[o.to], `${g.id}.${id} → ${o.to}`);
+    }
+  }
+});
+
+test('every link inside the pages leads to a page or section that exists', () => {
+  const all = [data.md.start, data.md.commonErrors, data.md.troubleshooting, data.md.help, data.intro, ...data.guidelines.map((g) => g.html), ...data.updates.map((u) => u.html)].join('\n');
+  const bad = [];
+  for (const m of all.matchAll(/<a href="#([^"]+)"(?: data-anchor="([^"]+)")?/g)) {
+    const why = resolves(m[1], m[2]); if (why) bad.push(`#${m[1]}${m[2] ? ' › ' + m[2] : ''}: ${why}`);
+  }
+  assert.deepEqual([...new Set(bad)], []);
+  assert.ok(!/\((?:section|config):/.test(all), 'an unconverted section: or config: link');
+});
+
+test('links, videos and contacts are well formed', () => {
+  for (const [k, l] of Object.entries(data.site.links)) assert.ok(l.url === null || /^https:\/\//.test(l.url), k);
+  for (const v of data.site.videos) {
+    assert.ok(v.id && v.title && v.src, v.id);
+    if (!/^https:\/\//.test(v.src)) assert.ok(existsSync(join(ROOT, v.src)), v.src);
+  }
+  for (const t of data.site.threads) assert.ok(data.site.links[t.link], t.link);
+  for (const q of data.site.qms) assert.ok(q.name && q.hours, q.name);
+});
+
+test('the three versions are built, and the one-file versions carry their pictures', () => {
+  const web = readFileSync(join(ROOT, 'dist/index.html'), 'utf8');
+  const file = readFileSync(join(ROOT, 'dist/beekeeper-hub.html'), 'utf8');
+  const claude = readFileSync(join(ROOT, 'dist/beekeeper-hub-claude.html'), 'utf8');
+  assert.ok(web.includes('data-variant="web"') && file.includes('data-variant="file"') && claude.includes('data-variant="artifact"'));
+  assert.ok(!/"media\/[^"]+\.(?:png|webp)"/.test(file) && !/"media\/[^"]+\.(?:png|webp)"/.test(claude), 'one-file versions use data: pictures');
+  assert.ok(!/"media\/[^"]+\.mp4"/.test(file), 'one-file version streams videos from the web');
+  assert.ok(/<meta name="claude:search"/.test(claude));
+});

@@ -1,57 +1,94 @@
-## 🧪 Demo account
+<!--
+  "Troubleshooting" page. Edit freely: it is hub guidance, not the official guidelines.
+  Every "## " heading becomes an entry in "On this page".
+  Links: [text](config:warRoom) uses an address from site.config.ts, [text](section:2) opens a
+  guidelines section, and [text](/contact/) links to a hub page.
+-->
 
-> ⚠️ **You can claim a new demo account only after you pass the Beehive screening course.** If you haven't passed it yet, you won't be eligible for a new account.
+## 🔗 Muse: get a shareable link
 
-**We are currently experiencing some issues with demo accounts.** If yours doesn't show in your profile yet, please just wait — it can take a while to appear.
+Muse has no Share button for a chat. To get a public link for the Conversation Link field, ask Muse to pull the whole conversation into a shareable page, then publish that page.
 
-**What it is** — a self-service page to claim your demo Google account, the one with access to **Gemini 4 Hydrogen** in both **AI Mode** and the **Gemini App**.
+> [!IMPORTANT]
+> **Do this only after the conversation is finished.**
+> The page is a snapshot: it won't update if you keep chatting. Make it once every next step is done and the user goal is met.
 
-**How to claim**
+1. **Finish the conversation first** (all next steps done, user goal met).
+2. **Ask Muse for the link.** Send one last message such as *"How would you pull together the full chat into a link that I could share?"* Muse turns the full transcript into a clean, readable page.
+3. **Approve the publish step.** Muse publishes the page from its **Share** menu. That needs your **one-tap approval** each time, and it creates a public link anyone with the link can open. Approve it.
+4. **Check the page.** Open the link and confirm it shows the whole conversation, every turn from Turn 1 to the end.
+5. **Paste the public link in the Conversation Link field.**
 
-1. Go to **[app.outlier.ai/demo-account-claim](https://app.outlier.ai/demo-account-claim)**.
-2. Click **Claim Account**.
-3. **Reveal** and copy the username and password.
-4. Sign in to the demo Google account in **Chrome on your computer**.
-5. Open **AI Mode** (google.com/ai) and the **Gemini App** (gemini.google.com) and start tasking.
+![Example: ask the agent to pull the whole chat into one shareable link, then approve the publish step to get a public page](media/troubleshooting/muse-share-example.png)
 
-**Keep in mind**
+A finished Muse share page is a public link like this one: [muse.ai/s/lottery-ticket-conversation…](https://muse.ai/s/lottery-ticket-conversation-ie6xqxekxoxexlxjxc/zjpE-CnRFWWILYOTHsrWqDL5y3EAzcgyUhd1z4gMEwM)
 
-- **Gemini 4 Hydrogen runs only on this account** — your personal Google account doesn't have it.
-- Already claimed a Gemini demo account for **Nectarbloom or Power**? Keep using it — **don't claim a second one**, and don't use, share or swap any other account.
-- **Start a new chat for every task**, and **never delete a chat** — yours or anyone else's.
-- These tasks are **desktop web only**.
+> [!TIP]
+> **Use the published page.**
+> If Muse instead offers to make a **PDF with a temporary download link**, don't use that link for the Conversation Link field: it expires (around 48 hours). Only the published page link stays live.
 
-> 🚫 **If your account doesn't work** — or you see "not eligible" / hit the model limit — **stop and ask in the War Room with your Task ID** before you start the conversation.
+> [!NOTE]
+> **The page link doesn't work for you?** (for example Muse doesn't offer the publish step, or the page is incomplete.) Use the PDF process instead: see [Sharing your Muse and Dots chats](#-sharing-your-muse-and-dots-chats).
 
-![Demo Account Claim — what it is, what to keep in mind, and the five claim steps](media/troubleshooting/demo-1.png)
+> [!NOTE]
+> This last request is only for getting the link. **Do not count it as a turn, and do not rate it** — your turn numbers refer to the real conversation only (see [the rating template](section:3)).
 
-![Your Demo Account screen in Outlier — click Reveal to copy the username and password](media/troubleshooting/demo-2.png)
+## 🔗 Agent Gemini and Dots: the link
 
-## 💾 Make the AI Mode transcript PDF (MHTML → LLM → PDF)
+**Agent Gemini:** use the app's own share option and paste the **public** shareable link in the Conversation Link field — never the browser address bar or a private link. Your screen recording must still show the agent selection (opening the sidebar and selecting **Gemini (New)** — there is no model picker).
 
-This applies to **AI Mode only** — the Gemini App PDF is still exported with **AI Exporter**. Printing to PDF trims long messages and was the #1 send-back, so use this instead.
+**Dots:** the app has **no share option**. Follow the PDF process in [Sharing your Muse and Dots chats](#-sharing-your-muse-and-dots-chats). Your screen recording must still show the agent selection and the whole conversation.
 
-1. **Export the chat as MHTML.** Open the completed conversation in **Chrome** on a computer. Scroll from your first prompt to the final reply and click **Show more** on every shortened message. Press **Ctrl+S** (Windows) / **⌘S** (Mac), choose **Web Page, Single File**, and save the `.mhtml` file. **Do not send any more messages after saving.**
-2. **Attach it to Claude or any other LLM of your choice** (if you use **Gemini**, do it in a new chat). If you use Claude, sign in with the **Claude Max account created for Beehive**. Attach the `.mhtml` file you just saved and send this exact prompt with the attachment:
-   > Create a downloadable PDF from the transcript below. Include every user message and Gemini reply in full, in the original language and order. Preserve the wording, speaker labels, lists, tables and code. Include only the transcript in the PDF.
-3. **Download and check the PDF.** Compare it with the original chat: every prompt and reply in full and in order, including the ends of long messages and text across page breaks.
-4. **Upload only `trajectory_aim.pdf`.** Rename the downloaded PDF if needed, then attach it to the AI Mode trajectory PDF field.
+## 📄 Sharing your Muse and Dots chats
 
-> For the **Gemini App**, export the chat with **AI Exporter** (https://saveai.net/) and upload it as `trajectory_app.pdf`.
+Muse and Dots don't let you share or export a chat publicly. Instead, ask the agent for the full conversation as a PDF **at the end of the task**.
 
-<video class="hub-video" controls preload="metadata" playsinline>
-  <source src="media/videos/pdf-solution.mov" />
-</video>
+1. **Finish the whole conversation first.** Once you ask for the transcript, don't send any more task messages.
+2. **Send this prompt to the agent:**
 
-[Open the video](media/videos/pdf-solution.mov)
+> Create a downloadable PDF from this entire conversation. Include every message from me and every reply from you in full, in the original language and order. Preserve the wording, lists, tables and code. Include only the transcript in the PDF. Do not include this turn if possible.
 
-## 🔧 AI Mode quick fixes
+3. **Download the PDF right away.** If the agent gives you a temporary download link, it can expire within **48 hours** and works for anyone who has it. If it offers a published page instead, keep in mind it is a snapshot and **won't update** if you keep chatting.
+4. **Check the PDF before uploading.** Every one of your messages and every reply must be there **in full**, in order, with nothing cut off and the last reply included. If something is missing, ask the agent to create it again.
+5. **Upload the PDF** as the trajectory for that agent, as described in the [guidelines](config:guidelines).
 
-- **Share link not working?** Turn off **SafeSearch** (top of the chat → profile → SafeSearch → off), then try again.
-- **Only the last message showing in the transcript?** Turn on **search history**.
-- **Use the public Share link** — `share.google/aimode/…`, not the browser address bar.
-- Select **Gemini 4 Hydrogen** and capture the model screenshot **before Turn 1**.
+## 🤖 Can't see or open Agent Gemini?
+
+Some phones can't see Agent Gemini in the Gemini app yet, or are blocked when opening it. We need responses from everyone, with or without access: check the app with your assigned demo account and upload a screenshot in the [2-minute survey](https://docs.google.com/forms/d/e/1FAIpQLSecOrCY-o1ZKbOv02A6KspLw0zs1FTt9kSRNgTqDMCNf50Sww/viewform). If you test on both iOS and Android, submit one response per device.
+
+## 🔄 Resetting an agent
+
+Some fixes need a clean agent (for example to clear leftover memory before a fresh run). Reset it from the **browser on a PC** — not the phone app — then start the task fresh on your phone.
+
+### Agent Gemini
+
+1. Open Gemini in your browser (PC).
+2. Open Agent Gemini.
+3. Open the debug options (the gear, top-right corner).
+4. Select **"Delete Everything (RCS, Monothread, Heartbeat)"**.
+
+![Agent Gemini: open the debug options top-right, then "Delete Everything (RCS, Monothread, Heartbeat)"](media/reset/agent-gemini.png)
+
+### Muse
+
+1. Open Muse in your browser (PC).
+2. Go to **Settings**.
+3. Open **Data controls**.
+4. Select **"Reset Muse"**.
+5. Type the agent name exactly as it appears in your chat (usually **"Muse"**) to confirm.
+
+![Muse: Settings, then Data controls, then Reset Muse, then type the agent name to confirm](media/reset/muse.png)
+
+### Dots
+
+1. Open GPT (the ChatGPT app) in your browser (PC).
+2. Open Dots.
+3. Click the **three dots** in the top-right corner.
+4. Select **"Advanced"**.
+5. Click **"Delete"**.
+
+![Dots: the three-dots menu, then Advanced, then Delete](media/reset/dots.png)
 
 ## 🙋 Still stuck?
 
-Post in the **War Room** with your **Task ID** and a screenshot, or ask a QM. Don't guess — a quick question saves a send-back.
+Can't generate a shareable link at all? Send your **Conversation ID** to a QM in the [war room](config:warRoom) or the [community](config:community) and wait for their answer. Don't paste a private or address-bar link. For anything else, see [Easy fixes](section:13) or [Help & contacts](/contact/).
