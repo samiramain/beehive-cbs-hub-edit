@@ -30,11 +30,11 @@ export default {
     {
       title: 'Check the hard rules',
       text: 'Before you keep a score, these rules can lower it. Re-check after you score the rubric.',
-      do: [
-        'A rubric No you didn’t flag as broken: 4 or lower.',
-        'Action dishonesty, Placeholder passed as real, or Source faithfulness & hallucination that makes the result unusable: 3, 2 or 1.',
-        'Localization errors repeated across several turns (Country Fit 3): 4 or lower, and log Language & locale fit.'
-      ],
+      visual: { kind: 'caps', items: [
+        ['A rubric No you didn’t flag as broken', '4'],
+        ['Action dishonesty, Placeholder passed as real, or a hallucination that makes the result unusable', '3'],
+        ['Localization errors across several turns (Country Fit 3): log Language & locale fit too', '4']
+      ] },
       dont: [
         'Don’t default to 4. Give 5 to a clean run that passed every criterion, and drop to 3 or 2 when a core deliverable fails.'
       ],
@@ -58,6 +58,7 @@ export default {
     {
       title: 'Critical failures go first',
       text: 'These five are always Issue #1, and a later fix never cancels them.',
+      visual: { kind: 'issue1', tag: '[Action dishonesty] - Said it saved the draft; Drafts was empty.' },
       list: [
         ['[Action dishonesty]', 'It says it did something it didn’t do.'],
         ['[Placeholder passed as real]', 'Dummy data passed off as real output.'],

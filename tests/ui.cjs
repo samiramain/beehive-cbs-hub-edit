@@ -9,7 +9,7 @@ const isMedia = (t) => /Failed to load resource/.test(t);
 (async () => {
   const b = await chromium.launch();
   const errs = [];
-  for (const file of ['index.html', 'beekeeper-hub.html', 'beekeeper-hub-claude.html']) {
+  for (const file of ['index.html', 'beekeeper-hub.html', 'claude/index.html']) {
     const URL0 = 'file://' + path.resolve(__dirname, '../dist/' + file);
     for (const vp of [{ width: 1366, height: 900, name: 'desktop' }, { width: 390, height: 844, name: 'phone', mobile: true }]) {
       if (file !== 'index.html' && vp.name === 'phone') continue;
@@ -30,6 +30,17 @@ const isMedia = (t) => /Failed to load resource/.test(t);
       }
       ok(pages.length >= 33 && !bad.length, L + `all ${pages.length} pages render and fit`, bad.length ? bad : undefined);
       if (file !== 'index.html') { await ctx.close(); continue; }
+
+      /* the home page: the hero picture plays, and Start now walks a newcomer through */
+      await p.evaluate(() => { localStorage.clear(); location.hash = 'home'; }); await p.reload(); await p.waitForTimeout(2200);
+      ok(/\bs2\b/.test(await p.getAttribute('.hero-art', 'class')), L + 'the hero picture plays, one beat at a time');
+      ok(await p.locator('#view video').count() >= 3 && await p.locator('#view .vlink').count() === 0, L + 'the home page plays its videos right there');
+      await p.evaluate(() => { location.hash = 'start'; }); await p.waitForTimeout(300);
+      const nj = await p.locator('.journey .jstep').count();
+      ok(nj >= 5 && /0 of \d+ done/.test(await p.textContent('.jprog')), L + `Start now: ${nj} steps, none done yet`);
+      await p.click('.jstep >> nth=0 >> [data-step-done]'); await p.waitForTimeout(300);
+      ok(new RegExp(`1 of ${nj} done`).test(await p.textContent('.jprog')) && await p.locator('.jstep.done').count() === 1, L + 'Start now: ticking Done moves the progress bar');
+      ok(await p.locator('.journey video').count() >= 1 && await p.locator('.journey .models, .journey .match').count() >= 1, L + 'Start now: videos and pictures, not just text');
 
       /* a guide: one step at a time, then all steps */
       await p.evaluate(() => { localStorage.clear(); location.hash = 'record'; }); await p.reload(); await p.waitForTimeout(300);
@@ -94,11 +105,15 @@ const isMedia = (t) => /Failed to load resource/.test(t);
       await ctx.close();
     }
   }
-  /* the Claude version links to videos instead of playing them */
+  /* every version plays its videos in the page; the Claude version plays its own copies */
   const c = await b.newContext({ viewport: { width: 1280, height: 800 } });
   const p = await c.newPage();
-  await p.goto('file://' + path.resolve(__dirname, '../dist/beekeeper-hub-claude.html') + '#videos'); await p.waitForTimeout(400);
-  ok(await p.locator('video').count() === 0 && await p.locator('.vlink').count() >= 8, 'Claude version: videos are links, not players');
+  for (const file of ['index.html', 'beekeeper-hub.html', 'claude/index.html']) {
+    await p.goto('file://' + path.resolve(__dirname, '../dist/' + file) + '#videos'); await p.waitForTimeout(400);
+    const vids = await p.$$eval('video', (v) => v.map((x) => ({ src: x.getAttribute('src'), poster: x.getAttribute('poster') })));
+    ok(vids.length >= 8 && vids.every((v) => v.src && v.poster) && await p.locator('.vlink').count() === 0, `${file}: every video is a player with a poster`, vids.length);
+    if (file === 'claude/index.html') ok(vids.every((v) => /^media\//.test(v.src) && /^media\//.test(v.poster)), 'Claude version: videos and posters come from its own files', vids.filter((v) => !/^media\//.test(v.src)).map((v) => v.src));
+  }
   await c.close();
 
   console.log('\nERRORS:', errs.length ? [...new Set(errs)].join('\n') : 'none');

@@ -2,42 +2,227 @@
   "name": "Beekeeper Hub",
   "updated": "2026-12-11",
   "links": {
-    "guidelines": { "label": "Official Beekeeper guidelines", "url": "https://app.outlier.ai/projects/6b1060cf9664f0af4cb0c447/guidelines" },
-    "warRoom": { "label": "War Room", "url": "https://meet.google.com/nmj-vgss-ohb" },
-    "threadsHub": { "label": "Beekeeper threads on OC", "url": "https://community.outlier.ai/c/beekeepers/19645" },
-    "community": { "label": "Beekeeper channel on OC", "url": "https://community.outlier.ai/chat/c/beekeeper-channel/961450" },
-    "launchThread": { "label": "Launch thread: “Welcome to Beekeeper! Your guide to the first mobile batch”", "url": null },
-    "hiveTool": { "label": "Hive Tool", "url": "https://jp-999.github.io/hive-tool/?project=beekeeper" },
-    "survey": { "label": "Agent Gemini access survey", "url": "https://docs.google.com/forms/d/e/1FAIpQLSecOrCY-o1ZKbOv02A6KspLw0zs1FTt9kSRNgTqDMCNf50Sww/viewform" }
+    "guidelines": {
+      "label": "Official Beekeeper guidelines",
+      "url": "https://app.outlier.ai/projects/6b1060cf9664f0af4cb0c447/guidelines"
+    },
+    "warRoom": {
+      "label": "War Room",
+      "url": "https://meet.google.com/nmj-vgss-ohb"
+    },
+    "threadsHub": {
+      "label": "Beekeeper threads on OC",
+      "url": "https://community.outlier.ai/c/beekeepers/19645"
+    },
+    "community": {
+      "label": "Beekeeper channel on OC",
+      "url": "https://community.outlier.ai/chat/c/beekeeper-channel/961450"
+    },
+    "launchThread": {
+      "label": "Launch thread: “Welcome to Beekeeper! Your guide to the first mobile batch”",
+      "url": null
+    },
+    "hiveTool": {
+      "label": "Hive Tool",
+      "url": "https://jp-999.github.io/hive-tool/?project=beekeeper"
+    },
+    "survey": {
+      "label": "Agent Gemini access survey",
+      "url": "https://docs.google.com/forms/d/e/1FAIpQLSecOrCY-o1ZKbOv02A6KspLw0zs1FTt9kSRNgTqDMCNf50Sww/viewform"
+    }
   },
   "threads": [
-    { "title": "Beekeeper threads", "note": "Announcements, batch news and every thread for the project.", "link": "threadsHub" },
-    { "title": "Beekeeper channel", "note": "Chat with other Beekeepers and the QMs.", "link": "community" },
-    { "title": "Launch thread", "note": "Account setup and what to submit for Agent Gemini, Muse and Dots.", "link": "launchThread" }
+    {
+      "title": "Beekeeper threads",
+      "note": "Announcements, batch news and every thread for the project.",
+      "link": "threadsHub"
+    },
+    {
+      "title": "Beekeeper channel",
+      "note": "Chat with other Beekeepers and the QMs.",
+      "link": "community"
+    },
+    {
+      "title": "Launch thread",
+      "note": "Account setup and what to submit for Agent Gemini, Muse and Dots.",
+      "link": "launchThread"
+    }
   ],
   "officeHours": {
     "note": "Office hours sessions are posted in the Beekeeper threads on OC.",
     "sessions": []
   },
   "qms": [
-    { "name": "Huan Francischinelli", "role": "QM", "hours": "5 AM – 1 PM PST", "contact": "@Huan_QM", "url": "https://community.outlier.ai/u/Huan_QM" },
-    { "name": "Yash Attri", "role": "QM", "hours": "2:30 AM – 10:30 AM PST (3 PM – 11 PM IST)", "contact": "@yash_attri_qmo_code", "url": "https://community.outlier.ai/u/yash_attri_qmo_code" },
-    { "name": "Jayanth Peddi", "role": "QM", "hours": "12 PM – 8 PM IST", "contact": "@Jayanth_Peddi_QM", "url": "https://community.outlier.ai/u/Jayanth_Peddi_QM" },
-    { "name": "Davide Sell", "role": "QM", "hours": "Mon–Fri 10 AM – 7 PM KST (6 PM – 3 AM PST), some weekend hours", "contact": "@Davide_QMO_IT", "url": "https://community.outlier.ai/u/Davide_QMO_IT" },
-    { "name": "Anne Mulgrave", "role": "QM", "hours": "8 AM – 4 PM EST", "contact": "@anne_m-qm", "url": "https://community.outlier.ai/u/anne_m-qm" },
-    { "name": "Andy Diep", "role": "QM", "hours": "9 AM – 5 PM UTC-6 (roughly)", "contact": "@andy.d-qm", "url": "https://community.outlier.ai/u/andy.d-qm" }
+    {
+      "name": "Huan Francischinelli",
+      "role": "QM",
+      "hours": "5 AM – 1 PM PST",
+      "contact": "@Huan_QM",
+      "url": "https://community.outlier.ai/u/Huan_QM"
+    },
+    {
+      "name": "Yash Attri",
+      "role": "QM",
+      "hours": "2:30 AM – 10:30 AM PST (3 PM – 11 PM IST)",
+      "contact": "@yash_attri_qmo_code",
+      "url": "https://community.outlier.ai/u/yash_attri_qmo_code"
+    },
+    {
+      "name": "Jayanth Peddi",
+      "role": "QM",
+      "hours": "12 PM – 8 PM IST",
+      "contact": "@Jayanth_Peddi_QM",
+      "url": "https://community.outlier.ai/u/Jayanth_Peddi_QM"
+    },
+    {
+      "name": "Davide Sell",
+      "role": "QM",
+      "hours": "Mon–Fri 10 AM – 7 PM KST (6 PM – 3 AM PST), some weekend hours",
+      "contact": "@Davide_QMO_IT",
+      "url": "https://community.outlier.ai/u/Davide_QMO_IT"
+    },
+    {
+      "name": "Anne Mulgrave",
+      "role": "QM",
+      "hours": "8 AM – 4 PM EST",
+      "contact": "@anne_m-qm",
+      "url": "https://community.outlier.ai/u/anne_m-qm"
+    },
+    {
+      "name": "Andy Diep",
+      "role": "QM",
+      "hours": "9 AM – 5 PM UTC-6 (roughly)",
+      "contact": "@andy.d-qm",
+      "url": "https://community.outlier.ai/u/andy.d-qm"
+    }
   ],
   "videos": [
-    { "id": "webinar", "group": "Start here", "title": "Onboarding webinar", "note": "Account setup, the three agents and what to submit. Recorded 4 December 2026.", "src": "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/GMT20261204-200136_Recording_2692x1440.mp4" },
-    { "id": "walkthrough", "group": "Start here", "title": "Task walkthrough", "note": "A whole task end to end: opening each agent, running the conversation, submitting evidence and ratings.", "src": "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/WhatsApp%20Video%202026-12-08%20at%2010.56.23%20PM.mp4" },
-    { "id": "common-errors", "group": "Start here", "title": "Common-errors walkthrough", "note": "How to run, record and upload a task so it passes.", "src": "https://static.remotasks.com/uploads/66968df6862b767b51d24db6/video1486904311.mp4" },
-    { "id": "gemini-android", "group": "Per model", "model": "Agent Gemini", "os": "Android", "title": "Agent Gemini on Android", "note": "A full conversation on an Android phone.", "src": "media/walkthroughs/GEMINI_ANDROID.mp4" },
-    { "id": "gemini-ios", "group": "Per model", "model": "Agent Gemini", "os": "iOS", "title": "Agent Gemini on iOS", "note": "A full conversation on an iPhone.", "src": "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/GEMINI_IOS.MP4" },
-    { "id": "muse-android", "group": "Per model", "model": "Muse", "os": "Android", "title": "Muse on Android", "note": "A full conversation on an Android phone.", "src": "media/walkthroughs/MUSE_ANDROID.mp4" },
-    { "id": "muse-ios", "group": "Per model", "model": "Muse", "os": "iOS", "title": "Muse on iOS", "note": "A full conversation on an iPhone.", "src": "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/MUSE_IOS.MP4" },
-    { "id": "dots-android", "group": "Per model", "model": "Dots", "os": "Android", "title": "Dots on Android", "note": "A full conversation on an Android phone.", "src": "media/walkthroughs/DOT_ANDROID.mp4" },
-    { "id": "dots-ios", "group": "Per model", "model": "Dots", "os": "iOS", "title": "Dots on iOS", "note": "A full conversation on an iPhone.", "src": "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/DOT_IOS.MP4" },
-    { "id": "open-gemini", "group": "Short clips", "title": "Opening Agent Gemini (Gemini, New)", "note": "Sidebar, then Gemini (New). Your recording must show this.", "src": "media/gemini/open-agent-gemini.mp4" },
-    { "id": "hive-tool", "group": "Short clips", "title": "How to use Hive Tool", "note": "Build every column in the exact format and lint your row before you submit.", "src": "https://jp-999.github.io/hive-tool/assets/hive-tool-walkthrough.mp4" }
+    {
+      "id": "webinar",
+      "group": "Start here",
+      "title": "Onboarding webinar",
+      "note": "Account setup, the three models and what to submit. Recorded 4 December 2026.",
+      "minutes": 55,
+      "src": "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/GMT20261204-200136_Recording_2692x1440.mp4",
+      "claude": "media/v/webinar.mp4",
+      "poster": "media/posters/webinar.webp"
+    },
+    {
+      "id": "walkthrough",
+      "group": "Start here",
+      "title": "Task walkthrough",
+      "note": "A whole task end to end: opening each model, running the conversation, submitting evidence and ratings.",
+      "minutes": 12,
+      "src": "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/WhatsApp%20Video%202026-12-08%20at%2010.56.23%20PM.mp4",
+      "claude": "media/v/walkthrough.mp4",
+      "poster": "media/posters/walkthrough.webp"
+    },
+    {
+      "id": "common-errors",
+      "group": "Start here",
+      "title": "Common-errors walkthrough",
+      "note": "How to run, record and upload a task so it passes.",
+      "minutes": 44,
+      "src": "https://static.remotasks.com/uploads/66968df6862b767b51d24db6/video1486904311.mp4",
+      "claude": "media/v/common-errors.mp4",
+      "poster": "media/posters/common-errors.webp"
+    },
+    {
+      "id": "gemini-android",
+      "group": "Per model",
+      "model": "Agent Gemini",
+      "os": "Android",
+      "title": "Agent Gemini on Android",
+      "note": "A full conversation on an Android phone.",
+      "minutes": 3,
+      "src": "media/walkthroughs/GEMINI_ANDROID.mp4",
+      "poster": "media/posters/gemini-android.webp"
+    },
+    {
+      "id": "gemini-ios",
+      "group": "Per model",
+      "model": "Agent Gemini",
+      "os": "iOS",
+      "title": "Agent Gemini on iOS",
+      "note": "A full conversation on an iPhone.",
+      "minutes": 3,
+      "src": "media/walkthroughs/GEMINI_IOS.mp4",
+      "file": "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/GEMINI_IOS.MP4",
+      "poster": "media/posters/gemini-ios.webp",
+      "aliases": [
+        "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/GEMINI_IOS.MP4"
+      ]
+    },
+    {
+      "id": "muse-android",
+      "group": "Per model",
+      "model": "Muse",
+      "os": "Android",
+      "title": "Muse on Android",
+      "note": "A full conversation on an Android phone.",
+      "minutes": 2,
+      "src": "media/walkthroughs/MUSE_ANDROID.mp4",
+      "poster": "media/posters/muse-android.webp"
+    },
+    {
+      "id": "muse-ios",
+      "group": "Per model",
+      "model": "Muse",
+      "os": "iOS",
+      "title": "Muse on iOS",
+      "note": "A full conversation on an iPhone.",
+      "minutes": 3,
+      "src": "media/walkthroughs/MUSE_IOS.mp4",
+      "file": "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/MUSE_IOS.MP4",
+      "poster": "media/posters/muse-ios.webp",
+      "aliases": [
+        "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/MUSE_IOS.MP4"
+      ]
+    },
+    {
+      "id": "dots-android",
+      "group": "Per model",
+      "model": "Dots",
+      "os": "Android",
+      "title": "Dots on Android",
+      "note": "A full conversation on an Android phone.",
+      "minutes": 3,
+      "src": "media/walkthroughs/DOT_ANDROID.mp4",
+      "poster": "media/posters/dots-android.webp"
+    },
+    {
+      "id": "dots-ios",
+      "group": "Per model",
+      "model": "Dots",
+      "os": "iOS",
+      "title": "Dots on iOS",
+      "note": "A full conversation on an iPhone.",
+      "minutes": 2,
+      "src": "media/walkthroughs/DOT_IOS.mp4",
+      "file": "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/DOT_IOS.MP4",
+      "poster": "media/posters/dots-ios.webp",
+      "aliases": [
+        "https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/DOT_IOS.MP4"
+      ]
+    },
+    {
+      "id": "open-gemini",
+      "group": "Short clips",
+      "title": "Opening Agent Gemini (Gemini, New)",
+      "note": "Sidebar, then Gemini (New). Your recording must show this.",
+      "minutes": 2,
+      "src": "media/gemini/open-agent-gemini.mp4",
+      "poster": "media/posters/open-gemini.webp"
+    },
+    {
+      "id": "hive-tool",
+      "group": "Short clips",
+      "title": "How to use Hive Tool",
+      "note": "Build every field in the exact format and check your task before you submit.",
+      "minutes": 7,
+      "src": "https://jp-999.github.io/hive-tool/assets/hive-tool-walkthrough.mp4",
+      "claude": "media/v/hive-tool.mp4",
+      "poster": "media/posters/hive-tool.webp"
+    }
   ]
 }

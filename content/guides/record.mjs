@@ -26,7 +26,7 @@ export default {
         'Don’t continue a chat that already holds another task: memory can leak into the replies.',
         'Don’t leave personal emails, names, notifications or saved passwords where they can show.'
       ],
-      visual: { kind: 'timeline', items: ['Do Not Disturb', 'Record', 'Home screen', 'Open the app', 'Select the model', 'Turn 1', 'Next steps', 'Last reply', 'Stop'], highlight: [0, 1, 2] },
+      visual: [{ kind: 'phone', variant: 'record', caption: 'Do Not Disturb on, recording from the home screen' }, { kind: 'timeline', items: ['Do Not Disturb', 'Record', 'Home screen', 'Open the app', 'Select the model', 'Turn 1', 'Next steps', 'Last reply', 'Stop'], highlight: [0, 1, 2] }],
       more: { label: 'Evidence rules', route: 'g2-evidence-rules' }
     },
     {
@@ -41,7 +41,7 @@ export default {
         'Agent Gemini: if the header shows Flash, Carbon, Neon, Hydrogen or Auto, the attempt fails.',
         'Dots: the Home tab, “Ask ChatGPT” and plain ChatGPT are not Dots.'
       ],
-      visual: { kind: 'video', video: 'open-gemini' },
+      visual: [{ kind: 'phone', variant: 'gemini', caption: 'Agent Gemini: sidebar, then Gemini (New)' }, { kind: 'video', video: 'open-gemini' }],
       more: { label: 'Opening Agent Gemini', route: 'g2-opening-agent-gemini-gemini-new' }
     },
     {
@@ -54,12 +54,13 @@ export default {
       dont: [
         'Don’t retype, dictate, edit or translate it: one changed word invalidates the conversation.'
       ],
-      visual: { kind: 'example', label: 'Turn 1', lines: [[{ t: 'Paste the native-language prompt, unchanged', k: 'text' }]], legend: { text: 'Exactly as in Scenario Details' } },
+      visual: { kind: 'phone', variant: 'chat', caption: 'Turn 1 pasted exactly, then the next steps in your own words' },
       more: { label: 'Reading your task', route: 'g2' }
     },
     {
       title: 'Carry on like a real user',
       text: 'Turn each next step into a natural first-person message, until the user goal is met.',
+      visual: { kind: 'rewrite', from: 'The user might ask for a cheaper option.', to: 'Is there anything a bit cheaper? Under $100 would be great.' },
       do: [
         'Cover every next step. One step can take several turns.',
         'Answer the model’s questions (a date, a postal code, a listing).',
@@ -84,6 +85,7 @@ export default {
         'Don’t switch to a browser or another app to check facts mid-recording.',
         'Don’t let notifications, contacts or messages appear.'
       ],
+      visual: { kind: 'phone', variant: 'focus', caption: 'The recording shows only the conversation' },
       callout: { kind: 'tip', title: 'Checking facts is for later', text: 'You check the facts and open what the model made when you rate, after you stop recording. The rubric isn’t even shown until the Rubric Rating step.' },
       more: { label: 'Evidence Check', route: 'g3-evidence-check-and-attachments-steps' }
     },
@@ -106,6 +108,7 @@ export default {
     {
       title: 'Now check the facts, then rate',
       text: 'With all three conversations done and recorded, look at what really happened.',
+      visual: { kind: 'timeline', items: ['Record all three', 'Stop recording', 'Check the facts', 'Rate'], highlight: [2, 3] },
       do: [
         'Open what the model says it made: the draft, the file, the booking.',
         'Check figures, dates, prices, tax rates and legal rules against an official source.',
@@ -131,6 +134,7 @@ export default {
         'Don’t upload a summary, a Notepad copy or another model’s screenshot as the PDF.',
         'Don’t reuse a previous contributor’s files: do your own attempt.'
       ],
+      visual: { kind: 'phone', variant: 'upload', caption: 'Each file in its own model’s slot' },
       more: { label: 'Fields in each Rate Model step', route: 'g3-fields-in-each-rate-model-step' }
     }
   ],

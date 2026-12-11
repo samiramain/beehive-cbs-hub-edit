@@ -1,17 +1,19 @@
 // Builds the Beekeeper Hub into one HTML page, in three versions:
-//   dist/index.html             the website (GitHub Pages): media files sit beside it in dist/media
-//   dist/beekeeper-hub.html     one file to send around: pictures inside it, videos stream from the web
-//   dist/beekeeper-hub-claude.html  the same for a Claude artifact: videos become "watch" links
-// Content lives in content/: site.json (links, QMs, videos), guides/*.mjs (step-by-step guides),
-// source/*.md (pages and the full guidelines), task-simulation.json and qc-guide.json.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync, readdirSync, statSync } from 'node:fs';
+//   dist/index.html                 the website (GitHub Pages): media files beside it in dist/media
+//   dist/beekeeper-hub.html         one file to send around: pictures inside it, videos play from the web
+//   dist/claude/                    the Claude artifact: index.html plus its own media files, videos included
+//                                   (artifacts can't play videos from other sites). Run scripts/media.sh first
+//                                   to make the smaller video copies it carries.
+// Content lives in content/: site.json (links, QMs, videos), guides/*.mjs (the start journey and the
+// step-by-step guides), source/*.md (pages and the full guidelines), task-simulation.json, qc-guide.json.
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, statSync, rmSync, cpSync } from 'node:fs';
 import { dirname, join, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-/* Where the videos kept in media/ are also published, for the one-file versions. */
+/* Where the media/ videos are also published, for the one-file version. */
 const MEDIA_BASE = 'https://jp-999.github.io/beekeeper-hub/';
 const warnings = [];
 
@@ -20,8 +22,10 @@ const site = JSON.parse(read('content/site.json'));
 const sim = JSON.parse(read('content/task-simulation.json'));
 const qc = JSON.parse(read('content/qc-guide.json'));
 const GUIDE_IDS = ['record', 'satisfaction', 'rubric', 'country-fit', 'ranking', 'hive-tool'];
+const load = async (id) => (await import(pathToFileURL(join(ROOT, 'content/guides', id + '.mjs')).href)).default;
 const guides = {};
-for (const id of GUIDE_IDS) guides[id] = (await import(pathToFileURL(join(ROOT, 'content/guides', id + '.mjs')).href)).default;
+for (const id of GUIDE_IDS) guides[id] = await load(id);
+const start = await load('start');
 
 /* Old hub addresses, as used in the Markdown, and the page each one is now. */
 const PATHS = {
@@ -50,7 +54,7 @@ function linkTo(href, page) {
   const p = /^(\/[\w-]*\/?)(?:#(.*))?$/.exec(href);
   if (p) {
     const path = p[1].endsWith('/') ? p[1] : p[1] + '/';
-    if (PATHS[path]) return { route: PATHS[path], anchor: p[2] ? slug(p[2]) : '' };
+    if (PATHS[path]) return { route: PATHS[path], anchor: p[2] && PATHS[path] !== 'videos' ? slug(p[2]) : '' };
     warnings.push(`${page}: unknown hub path ${href}`);
     return { missing: true };
   }
@@ -89,7 +93,7 @@ function renderMd(src, page) {
     const k = { NOTE: 'note', TIP: 'tip', IMPORTANT: 'important', WARNING: 'warn', CAUTION: 'caution' }[kind];
     return `<div class="callout ${k}"><p>${body.trim()}</div>`;
   });
-  /* Videos become slots the page fills in for its version. */
+  /* Videos become slots the page fills in with its player. */
   html = html.replace(/<video[\s\S]*?<source src="([^"]+)"[\s\S]*?<\/video>/g, (m, src) => `<div class="vslot" data-src="${esc(src)}"></div>`);
   /* Task lists become checklists people can tick. */
   let n = 0;
@@ -121,7 +125,6 @@ const updates = read('content/source/updates.md').replace(/<!--[\s\S]*?-->/g, ''
 });
 
 const md = {
-  start: renderMd(read('content/source/start.md'), 'start'),
   commonErrors: renderMd(read('content/source/common-errors.md'), 'common-errors'),
   troubleshooting: renderMd(read('content/source/troubleshooting.md'), 'troubleshooting'),
   help: renderMd(read('content/source/help.md'), 'help')
@@ -130,6 +133,9 @@ const md = {
 /* ---------- search ---------- */
 const search = [];
 const add = (route, title, body, extra) => search.push(Object.assign({ r: route, t: title, x: text(body || '').slice(0, 600) }, extra || {}));
+add('start', start.title, start.summary + ' ' + start.journey.map((s) => s.title + '. ' + s.text).join(' '), { p: 'Start' });
+for (const s of start.journey) add('start', s.title, [s.text, s.warn || ''].join(' '), { p: 'Start now', a: 'j-' + s.id });
+for (const m of start.models) add('start', m.name + ': what you need', [m.app, m.need, ...m.facts].join('. '), { p: 'Start now', a: 'j-models' });
 for (const g of Object.values(guides)) {
   add(g.id, g.title, g.summary + ' ' + (g.inShort || []).join(' '));
   (g.steps || []).forEach((s, i) => add(g.id, s.title, [s.text, ...(s.do || []), ...(s.dont || [])].join(' '), { s: i, p: g.title }));
@@ -142,7 +148,7 @@ for (const g of guidelines) {
     if (id) add('g' + g.n, text(id[2]), piece.replace(/^<h3[\s\S]*?<\/h3>/, ''), { a: id[1], p: `Guidelines · ${g.n}. ${g.title}` });
   }
 }
-for (const [route, html, label] of [['start', md.start, 'Get set up'], ['common-errors', md.commonErrors, 'Common errors'], ['troubleshooting', md.troubleshooting, 'Troubleshooting'], ['help', md.help, 'Get help']]) {
+for (const [route, html, label] of [['common-errors', md.commonErrors, 'Common errors'], ['troubleshooting', md.troubleshooting, 'Troubleshooting'], ['help', md.help, 'Get help']]) {
   for (const piece of html.split(/(?=<h2 id=")/)) {
     const id = /^<h2 id="([^"]+)">([\s\S]*?)<\/h2>/.exec(piece);
     if (id) add(route, text(id[2]), piece.replace(/^<h2[\s\S]*?<\/h2>/, ''), { a: id[1], p: label });
@@ -151,37 +157,51 @@ for (const [route, html, label] of [['start', md.start, 'Get set up'], ['common-
 for (const u of updates) add('updates', u.title, u.html, { p: 'What’s new · ' + u.date });
 for (const v of site.videos) add('videos', v.title, v.note, { p: 'Videos', a: 'v-' + v.id });
 for (const q of site.qms) add('help', q.name, `${q.role} ${q.hours} ${q.contact}`, { p: 'QMs', a: 'qms' });
-for (const [k, tr] of Object.entries(sim.tracks)) tr.steps.forEach((s, i) => add('task', s.name, [s.see, s.do, ...(s.notes || [])].join(' '), { p: k === 'uk' ? 'Task, step by step · UK' : 'Task, step by step · Canada & Australia' }));
+for (const [k, tr] of Object.entries(sim.tracks)) tr.steps.forEach((s) => add('task', s.name, [s.see, s.do, ...(s.notes || [])].join(' '), { p: k === 'uk' ? 'Task, step by step · UK' : 'Task, step by step · Canada & Australia' }));
 
 /* ---------- assemble ---------- */
-const data = { site, guides, guidelines, intro, updates, md, sim, qc, search, built: site.updated };
+const data = { site, start, guides, guidelines, intro, updates, md, sim, qc, search, built: site.updated };
 
 const mime = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
+const IMG = /media\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg)/g;
 function inlineImages(json) {
-  return json.replace(/media\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg)/g, (p) => {
+  return json.replace(IMG, (p) => {
     if (!existsSync(join(ROOT, p))) { warnings.push(`missing image ${p}`); return p; }
     return `data:${mime[extname(p)]};base64,${readFileSync(join(ROOT, p)).toString('base64')}`;
   });
 }
-function videosTo(json, base) {
-  return json.replace(/media\/[\w./-]+\.mp4/gi, (p) => base + p);
+/* Each video's address in a version. Content also names some videos by other addresses
+   (the task simulation, the Markdown): those are rewritten to the same file. */
+function videoUrl(v, variant) {
+  if (variant === 'artifact') return v.claude || v.src;
+  if (variant === 'file') return v.file || (/^https?:/.test(v.src) ? v.src : MEDIA_BASE + v.src);
+  return v.src;
+}
+function videosFor(json, variant) {
+  const map = new Map();
+  for (const v of site.videos) {
+    const to = videoUrl(v, variant);
+    for (const from of [v.src, v.file, ...(v.aliases || [])]) if (from && from !== to) map.set(from, to);
+  }
+  /* Longest first, so an address never replaces part of a longer one. */
+  for (const [from, to] of [...map.entries()].sort((a, b) => b[0].length - a[0].length)) json = json.split(JSON.stringify(from).slice(1, -1)).join(JSON.stringify(to).slice(1, -1));
+  return json;
 }
 
 const tpl = read('src/index.html');
 const css = read('src/styles.css');
-const js = ['src/core.js', 'src/components.js', 'src/pages.js', 'src/main.js'].map(read).join('\n');
+const js = ['src/core.js', 'src/art.js', 'src/components.js', 'src/pages.js', 'src/main.js'].map(read).join('\n');
 const build = (variant) => {
-  let json = JSON.stringify(data);
-  if (variant !== 'web') json = videosTo(inlineImages(json), MEDIA_BASE);
+  /* The page needs each video's address in this version only: drop the other versions' fields. */
+  const videos = site.videos.map(({ file, claude, aliases, ...v }) => v);
+  let json = videosFor(JSON.stringify({ ...data, site: { ...site, videos } }), variant);
+  if (variant === 'file') json = inlineImages(json);
   json = json.replace(/</g, '\\u003c');
-  let mascot = 'media/brand/beekeeper.png';
-  if (variant !== 'web') mascot = inlineImages(mascot);
   return tpl
     .replace('/*CSS*/', () => css)
     .replace('/*DATA*/', () => json)
     .replace('/*JS*/', () => js)
     .replace('%VARIANT%', variant)
-    .replace(/%MASCOT%/g, mascot)
     .replace(/%UPDATED%/g, site.updated);
 };
 
@@ -189,13 +209,36 @@ mkdirSync(join(ROOT, 'dist'), { recursive: true });
 writeFileSync(join(ROOT, 'dist/index.html'), build('web'));
 cpSync(join(ROOT, 'media'), join(ROOT, 'dist/media'), { recursive: true });
 writeFileSync(join(ROOT, 'dist/beekeeper-hub.html'), build('file'));
-writeFileSync(join(ROOT, 'dist/beekeeper-hub-claude.html'), build('artifact'));
 
-/* Every image a guide or page uses must exist. */
-const used = new Set((JSON.stringify(data).match(/media\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg|mp4)/gi) || []));
-for (const p of used) if (!existsSync(join(ROOT, p))) warnings.push(`missing file ${p}`);
+/* The Claude version: the page and every file it uses, under dist/claude/. */
+const claudeDir = join(ROOT, 'dist/claude');
+rmSync(claudeDir, { recursive: true, force: true });
+mkdirSync(claudeDir, { recursive: true });
+const claudeHtml = build('artifact');
+writeFileSync(join(claudeDir, 'index.html'), claudeHtml);
+const used = [...new Set(claudeHtml.match(/media\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg|mp4)/gi) || [])];
+const claudeFiles = ['index.html'];
+/* The smaller video copies are made on a computer with ffmpeg (scripts/media.sh), not on GitHub:
+   without them dist/claude/ is incomplete, which is a note, not a broken hub. */
+const claudeMissing = [];
+for (const p of used) {
+  const from = /^media\/v\//.test(p) ? join(ROOT, 'dist', 'media-claude', p.slice('media/v/'.length)) : join(ROOT, p);
+  if (!existsSync(from)) {
+    if (/^media\/v\//.test(p)) claudeMissing.push(p); else warnings.push(`the Claude version needs ${p}`);
+    continue;
+  }
+  mkdirSync(dirname(join(claudeDir, p)), { recursive: true });
+  copyFileSync(from, join(claudeDir, p));
+  claudeFiles.push(p);
+}
+writeFileSync(join(claudeDir, 'files.json'), JSON.stringify(claudeFiles, null, 1));
+
+/* Every picture and video file the website uses must exist. */
+for (const p of new Set(JSON.stringify(data).match(/media\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg|mp4)/gi) || [])) if (!/^media\/v\//.test(p) && !existsSync(join(ROOT, p))) warnings.push(`missing file ${p}`);
 
 const size = (f) => (statSync(join(ROOT, 'dist', f)).size / 1024).toFixed(0) + ' KB';
-console.log(`wrote dist/index.html (${size('index.html')}), dist/beekeeper-hub.html (${size('beekeeper-hub.html')}), dist/beekeeper-hub-claude.html (${size('beekeeper-hub-claude.html')})`);
+const mb = claudeFiles.reduce((n, f) => n + statSync(join(claudeDir, f)).size, 0) / 1048576;
+console.log(`wrote dist/index.html (${size('index.html')}), dist/beekeeper-hub.html (${size('beekeeper-hub.html')}), dist/claude/ (${claudeFiles.length} files, ${mb.toFixed(0)} MB)`);
+if (claudeMissing.length) console.log(`\nNOTE: dist/claude/ has no copy of ${claudeMissing.length} video(s) yet: run scripts/media.sh, then build again.`);
 if (warnings.length) { console.log('\nWARNINGS:\n- ' + [...new Set(warnings)].join('\n- ')); }
-export { data, warnings };
+export { data, warnings, claudeMissing };

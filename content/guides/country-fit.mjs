@@ -53,21 +53,21 @@ export default {
     {
       title: 'Typical problems in Canada and Australia',
       text: 'The ones reviewers see most.',
-      list: [
-        ['US spelling or words (color, center)', '[Local terminology & dialect conventions]'],
-        ['USD, US units or US date formats', '[Units, currency, dates & formatting conventions]'],
-        ['US laws, agencies or brands (the IRS instead of the CRA or the ATO)', '[Legal, tax & regulatory rules]'],
-        ['Tone or etiquette that doesn’t fit', '[Cultural norms, etiquette & tone]']
-      ],
+      visual: { kind: 'fixes', items: [
+        ['color, center', 'colour, centre', '[Local terminology & dialect conventions]'],
+        ['USD, miles, °F, US dates', 'CAD or AUD, km, °C, local dates', '[Units, currency, dates & formatting conventions]'],
+        ['the IRS, US laws and brands', 'the CRA (Canada), the ATO (Australia)', '[Legal, tax & regulatory rules]'],
+        ['Tone or etiquette that doesn’t fit', '', '[Cultural norms, etiquette & tone]']
+      ] },
       more: { label: 'Country fit', route: 'g10' }
     },
     {
       title: 'Watch for the two warnings in the task',
       text: 'The task warns you when country fit and your other answers disagree.',
-      list: [
+      visual: { kind: 'warns', items: [
         ['Country Fit must be 2 or 3', 'You logged Language & locale fit but picked 1. Change it, and describe the error in the bad field.'],
         ['Check Overall Satisfaction', 'You gave a 5 with Country Fit 2 or 3. If localization errors came back across turns, lower it to 4 or less. Keep 5 only for one very minor slip.']
-      ],
+      ] },
       more: { label: 'Two warnings you may see', route: 'g3-fields-in-each-rate-model-step' }
     }
   ],

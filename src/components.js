@@ -3,14 +3,17 @@
   'use strict';
   const BH = root.BH, esc = BH.esc, I = BH.icon, doc = root.document;
 
-  /* ---------- videos: played in the page, or a "watch" link where the page can't play them ---------- */
+  /* ---------- videos: always played in the page, with a poster and the length ---------- */
   BH.videoById = (id) => BH.data.site.videos.filter((v) => v.id === id)[0];
-  BH.video = (v) => {
+  BH.videoBySrc = (src) => BH.data.site.videos.filter((v) => v.src === src)[0];
+  BH.video = (v, opts) => {
     if (!v) return '';
-    if (BH.variant === 'artifact') {
-      return `<a class="vlink" href="${esc(v.src)}" target="_blank" rel="noopener noreferrer"><span class="play">${I('play', 22)}</span><span><b>${esc(v.title)}</b><small>${esc(v.note || 'Opens the video in a new tab')}</small></span>${I('ext', 18)}</a>`;
-    }
-    return `<figure class="vid"><video controls preload="metadata" playsinline src="${esc(v.src)}"></video><figcaption>${esc(v.title)}${v.note ? ' · ' + esc(v.note) : ''} · <a href="${esc(v.src)}" target="_blank" rel="noopener noreferrer">Open in a new tab</a></figcaption></figure>`;
+    const o = opts || {};
+    const meta = [v.minutes ? `${v.minutes} min` : '', v.os || ''].filter(Boolean).join(' · ');
+    return `<figure class="vid${o.big ? ' big' : ''}${v.os ? ' tall' : ''}">
+      <div class="vbox"><video controls preload="none" playsinline${v.poster ? ` poster="${esc(v.poster)}"` : ''} src="${esc(v.src)}" aria-label="${esc(v.title)}"></video>${meta ? `<span class="vmeta">${esc(meta)}</span>` : ''}</div>
+      ${o.bare ? '' : `<figcaption><b>${esc(v.title)}</b>${v.note ? `<span>${esc(v.note)}</span>` : ''}</figcaption>`}
+    </figure>`;
   };
 
   BH.callout = (c) => `<div class="callout ${esc(c.kind || 'note')}">${c.title ? `<h3>${esc(c.title)}</h3>` : ''}<p>${BH.rich(c.text)}</p></div>`;
@@ -18,7 +21,31 @@
   /* ---------- the pictures inside a step ---------- */
   BH.visual = (v) => {
     if (!v) return '';
+    if (Array.isArray(v)) return `<div class="visuals">${v.map(BH.visual).join('')}</div>`;
     if (v.kind === 'video') return BH.video(BH.videoById(v.video));
+    if (v.kind === 'phone') return `<figure class="phonefig">${BH.art.phone(v.variant)}${v.caption ? `<figcaption>${esc(v.caption)}</figcaption>` : ''}</figure>`;
+    if (v.kind === 'models') return BH.art.models(BH.data.start.models);
+    if (v.kind === 'eligible') return BH.art.eligible();
+    if (v.kind === 'perModel') {
+      const os = BH.state.pref.os || 'Android';
+      return `<div class="row osrow"><span class="muted">My phone:</span><div class="seg" role="group" aria-label="My phone">${['Android', 'iOS'].map((o) => `<button type="button" data-os2="${o}" aria-pressed="${o === os}">${o}</button>`).join('')}</div></div><div class="vgrid three">${BH.data.site.videos.filter((x) => x.group === 'Per model' && x.os === os).map((x) => BH.video(x)).join('')}</div>`;
+    }
+    /* The most a score can be when something happened. */
+    if (v.kind === 'caps') return `<div class="caps">${v.items.map((x) => `<div class="cap"><span class="cap-if">${I('alert', 18)}<span>${esc(x[0])}</span></span><span class="cap-arr" aria-hidden="true">${I('arrow', 18)}</span><span class="cap-max m${esc(x[1])}"><small>at most</small><b>${esc(x[1])}</b></span></div>`).join('')}</div>`;
+    /* A critical failure always takes Issue #1. */
+    if (v.kind === 'issue1') return `<div class="iss1"><div class="iss crit"><b>#1</b><span><em>${esc(v.tag)}</em><small>Critical failure: always Issue #1</small></span>${I('flag', 18)}</div><div class="iss"><b>#2</b><span>Your next biggest issue</span></div><div class="iss"><b>#3</b><span>And the next one</span></div><p>${I('x', 15)} A fix in a later turn never cancels it</p></div>`;
+    /* Ranking: the highest Overall Satisfaction is #1. */
+    if (v.kind === 'podium') return `<figure class="podium"><div class="pods">${v.items.map((x) => `<div class="pod ${esc(x.tone)} p${x.place}"><span class="pod-s">${I('star', 15)} ${esc(x.score)}</span><b>${esc(x.name)}</b><div class="pod-b"><span>#${x.place}</span></div></div>`).join('')}</div>${v.caption ? `<figcaption>${esc(v.caption)}</figcaption>` : ''}</figure>`;
+    /* Ranking: the rubric guardrail. */
+    if (v.kind === 'guardrail') return `<div class="guard"><div class="g-ms">${v.models.map((m) => `<div class="g-m ${esc(m.tone)}"><b>${esc(m.name)}</b><span class="g-p">${m.rubric.map((r) => `<i class="${r === 'Yes' ? 'y' : 'n'}">${esc(r)}</i>`).join('')}</span><small>${m.rubric.filter((r) => r === 'Yes').length} of ${m.rubric.length} passed</small></div>`).join('')}</div><div class="g-v ok">${I('ok', 18)} ${esc(v.ok)}</div><div class="g-v no">${I('no', 18)} ${esc(v.no)}</div></div>`;
+    /* Rubric: what the model said, and what you found. */
+    if (v.kind === 'verify') return `<div class="verify"><div class="vf-col"><small>What the model said</small><div class="vf-bubble">${esc(v.said)}</div></div><span class="vf-arr" aria-hidden="true">${I('arrow', 20)}</span><div class="vf-col"><small>What you found</small><div class="vf-app"><b>${esc(v.app)}</b><span>${esc(v.found)}</span></div></div><div class="vf-res">${I('no', 18)}<b>${esc(v.verdict)}</b><span>${esc(v.also)}</span></div></div>`;
+    /* Recording: a next step, said the way a real user would say it. */
+    if (v.kind === 'rewrite') return `<div class="rewrite"><div class="rw-from"><small>The next step in the task</small><p>${esc(v.from)}</p></div><span class="rw-arr" aria-hidden="true">${I('arrow', 20)}</span><div class="rw-to"><small>What you send</small><div class="rw-bubble">${esc(v.to)}</div></div></div>`;
+    /* Country fit: what a slip looks like, what fits, and its category. */
+    if (v.kind === 'fixes') return `<div class="fixes">${v.items.map((x) => `<div class="fx"><span class="fx-bad${x[1] ? '' : ' solo'}">${esc(x[0])}</span>${x[1] ? `<span class="fx-arr" aria-hidden="true">${I('arrow', 16)}</span><span class="fx-good">${esc(x[1])}</span>` : ''}<code class="fx-cat">${esc(x[2])}</code></div>`).join('')}</div>`;
+    /* The task's own warning boxes. */
+    if (v.kind === 'warns') return `<div class="warns">${v.items.map((x) => `<div class="wbox">${I('alert', 20)}<div><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div></div>`).join('')}</div>`;
     if (v.kind === 'image') return `<figure class="shot"><img src="${esc(v.src)}" alt="${esc(v.alt)}" loading="lazy"><figcaption>${esc(v.alt)}</figcaption></figure>`;
     if (v.kind === 'timeline') return `<div class="timeline" aria-label="What the recording covers, in order">${v.items.map((x, i) => `${i ? '<i aria-hidden="true">›</i>' : ''}<span class="${(v.highlight || []).indexOf(i) >= 0 ? 'hl' : ''}">${esc(x)}</span>`).join('')}</div>`;
     if (v.kind === 'example') {
@@ -141,10 +168,16 @@
   BH.enhance = (el) => {
     BH.$$('.vslot', el).forEach((slot) => {
       const src = slot.getAttribute('data-src');
-      const known = BH.data.site.videos.filter((v) => v.src === src)[0];
+      const known = BH.videoBySrc(src);
       const prev = slot.previousElementSibling;
       const title = known ? known.title : (prev && /^H[2-4]$/.test(prev.tagName) ? prev.textContent : prev && prev.textContent.length < 80 ? prev.textContent : 'Video');
       slot.outerHTML = BH.video(known || { src, title, note: '' });
+    });
+    /* Things that rise into view as you scroll. */
+    BH.$$('.reveal', el).forEach((x) => {
+      if (BH.reduced() || !('IntersectionObserver' in root)) { x.classList.add('in'); return; }
+      BH.io = BH.io || new root.IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); BH.io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      BH.io.observe(x);
     });
     BH.$$('input[data-chk]', el).forEach((c) => {
       const k = c.getAttribute('data-chk');

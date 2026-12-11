@@ -1,13 +1,14 @@
 # Beekeeper Hub
 
-Everything a Beekeeper contributor needs, **one step at a time**: set up, run and record the task, rate it, check it, and get help. It's built for people who skim: every page opens with an "In short" box, the hard parts are step-by-step guides with pictures, and a few questions lead to the answer to select.
+Everything a Beekeeper contributor needs, **one step at a time**: set up, run and record the task, rate it, check it, and get help. It's built for people who skim: pictures and videos first, short words after. Newcomers start with **Start now**, six steps from zero to the first task. Every page opens with an "In short" box, the hard parts are step-by-step guides with pictures, and a few questions lead to the answer to select.
 
 > The hub restates the Beekeeper guidelines, which are not public. The official guidelines in the task are the source of truth.
 
 ## Open it
 
 - **Online:** once GitHub Pages is on (see "Publishing"), at `https://<owner>.github.io/<repo>/`.
-- **As one file:** `dist/beekeeper-hub.html` holds the whole hub, pictures included. Open it in any browser. Videos stream from the web, so they need a connection.
+- **As one file:** `dist/beekeeper-hub.html` holds the whole hub, pictures included. Open it in any browser. Videos play in the page and stream from the web, so they need a connection.
+- **In Claude:** `dist/claude/` is the hub as a Claude artifact: the page plus its own copies of every picture and video (artifacts can't load files from other sites). Publish the whole folder; `dist/claude/files.json` lists its files.
 
 ## What's in it
 
@@ -15,7 +16,7 @@ Five categories. On a computer they're in the left rail; on a phone they're the 
 
 | Category | Pages |
 |---|---|
-| **Start** | Home (three ways in: new here, doing a task, stuck) · Get set up (with a checklist that remembers your ticks) · Videos (every walkthrough, by model and phone) · What's new |
+| **Start** | Home (an animated picture of a task, how a task works in five steps, the videos to watch first, what you get here) · Start now (six steps from zero to your first task, each with a picture or a video, a Done tick and a ready checklist) · Videos (every walkthrough, playing right in the page, by model and phone) · What's new |
 | **Task** | The task, step by step (pick Canada, Australia or the UK and walk every screen in order) · Record the conversation (what to record, and what waits until you stop) |
 | **Rate** | Satisfaction & issues · Rubric · Country fit · Ranking & SxS · Tag finder |
 | **Check** | Hive Tool, step by step · Common errors · Before you submit (checklist) · Rated examples · How QC reviews |
@@ -32,26 +33,29 @@ Search (press `/`) covers every page, guide step, guideline section, video and Q
 | Links: War Room, OC threads, the official guidelines, Hive Tool, the survey | `content/site.json` → `links`. A link with `"url": null` shows as "not published yet", never as a broken link. |
 | Office hours | `content/site.json` → `officeHours.sessions`: `{ "title": "…", "when": "Mon and Thu, 3 PM UTC", "url": "https://…" }`. While the list is empty, the page points to the OC threads. |
 | QMs and their hours | `content/site.json` → `qms` |
-| Videos | `content/site.json` → `videos`. `group` is "Start here", "Per model" (with `model` and `os`) or "Short clips". A video kept in `media/` plays from the site; the one-file version streams it from the live hub. |
-| The step-by-step guides and decision helpers | `content/guides/*.mjs`, one file per guide. Each step: `title`, `text`, `do`, `dont`, an optional `visual` and `more` (the full rule). |
-| The guidelines, Get set up, Common errors, Troubleshooting, Help, What's new | `content/source/*.md`, copied from the team's Beekeeper hub. `[text](section:2#evidence-rules)` links to a guidelines section, `[text](config:warRoom)` to a link in `site.json`, `- [ ]` makes a checklist line. |
+| Videos | `content/site.json` → `videos`. `group` is "Start here", "Per model" (with `model` and `os`) or "Short clips". `poster` is the picture shown before it plays (`media/posters/`), `claude` the copy the Claude version carries (`media/v/…`, made by `scripts/media.sh`), and `file` what the one-file version streams when it isn't `src`. Every video plays in the page in all three versions. |
+| Start now | `content/guides/start.mjs`: the journey (each step: `title`, `text`, an optional `video`, `visual`, `warn` and `links`), the three models, and the ready checklist |
+| The step-by-step guides and decision helpers | `content/guides/*.mjs`, one file per guide. Each step: `title`, `text`, `do`, `dont`, an optional `visual` (a picture, a video, an annotated example, or a drawn phone screen: `{ "kind": "phone", "variant": "record" }`) and `more` (the full rule). |
+| The guidelines, Common errors, Troubleshooting, Help, What's new | `content/source/*.md`, copied from the team's Beekeeper hub. `[text](section:2#evidence-rules)` links to a guidelines section, `[text](config:warRoom)` to a link in `site.json`, `- [ ]` makes a checklist line. |
+| (for reference) | `content/source/start.md` and `onboarding.md` are the team's original onboarding pages, which the Start now journey was written from. The build doesn't use them. |
 | The task walkthrough and the QC guide | `content/task-simulation.json`, `content/qc-guide.json` |
 | Pictures | `media/`. Use PNG, JPEG or WebP. |
 
-Then run `npm run build` and `npm test`. The test fails on any link to a page, section or sub-section that doesn't exist, any missing picture or video, and any decision helper that doesn't reach an answer.
+Then run `npm run build` and `npm test`. The test fails on any link to a page, section or sub-section that doesn't exist, any missing picture, poster or video, a Claude version that would load anything from another site, and any decision helper that doesn't reach an answer.
 
 ## Building
 
 ```bash
 npm install
-npm run build      # dist/index.html (the site), dist/beekeeper-hub.html (one file), dist/beekeeper-hub-claude.html (for a Claude artifact)
+./scripts/media.sh # once, and when a video changes: the video copies and posters (needs ffmpeg)
+npm run build      # dist/index.html (the site), dist/beekeeper-hub.html (one file), dist/claude/ (for a Claude artifact)
 npm test           # content and link checks
 npm run test:ui    # every page in a browser, desktop and phone (needs Playwright)
 ```
 
 No framework: the page is plain HTML, CSS and JavaScript in `src/`, and `scripts/build.mjs` packs it with the content into one file. The Markdown is rendered at build time by `marked`.
 
-The three versions differ only in media: the site loads pictures and videos from `media/`; the one-file version carries its pictures inside it and streams videos from the live hub; the Claude version shows each video as a link, because Claude artifacts can't play videos from other sites.
+The three versions differ only in where their media come from: the site loads pictures and videos from `media/`; the one-file version carries its pictures inside it and streams videos from the web; the Claude version carries its own copies of everything, with smaller copies of the long videos made by `scripts/media.sh` (into `dist/media-claude/`, not kept in the repository). Without them the build still works and the checks still pass (GitHub Actions has no copies); it notes that `dist/claude/` is missing those videos. The animated pictures (the home page's task, the phone screens) are drawn in `src/art.js`, so they cost nothing to load.
 
 ## Publishing
 

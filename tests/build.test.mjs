@@ -7,7 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { data, warnings } = await import('../scripts/build.mjs');
+const { data, warnings, claudeMissing } = await import('../scripts/build.mjs');
 
 const PAGES = ['home', 'start', 'videos', 'updates', 'task', 'record', 'satisfaction', 'rubric', 'country-fit', 'ranking', 'tags', 'hive-tool', 'common-errors', 'checklist', 'examples', 'qc', 'help', 'troubleshooting', 'guidelines'];
 const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
@@ -25,7 +25,7 @@ function resolves(route, anchor) {
   }
   if (PAGES.indexOf(route) < 0) return `no page "${route}"`;
   if (anchor) {
-    const html = { start: data.md.start, 'common-errors': data.md.commonErrors, troubleshooting: data.md.troubleshooting, help: data.md.help }[route];
+    const html = { 'common-errors': data.md.commonErrors, troubleshooting: data.md.troubleshooting, help: data.md.help }[route];
     if (html && !ids(html).has(anchor)) return `no "${anchor}" on ${route}`;
   }
   return null;
@@ -55,6 +55,16 @@ test('every guide step has a title and words, and every “full rule” link res
   }
 });
 
+test('the Start now journey: every step has words, and its videos and links exist', () => {
+  const st = data.start;
+  assert.ok(st.journey.length >= 5 && st.ready.length >= 5 && st.models.length === 3);
+  for (const j of st.journey) {
+    assert.ok(j.id && j.icon && j.title && j.text, j.id);
+    if (j.video) assert.ok(data.site.videos.some((v) => v.id === j.video), `${j.id}: ${j.video}`);
+    for (const l of j.links || []) assert.equal(resolves(l.route), null, `${j.id}: ${l.route}`);
+  }
+});
+
 test('the decision helpers always reach an answer', () => {
   for (const g of Object.values(data.guides)) {
     if (!g.flow) continue;
@@ -69,7 +79,7 @@ test('the decision helpers always reach an answer', () => {
 });
 
 test('every link inside the pages leads to a page or section that exists', () => {
-  const all = [data.md.start, data.md.commonErrors, data.md.troubleshooting, data.md.help, data.intro, ...data.guidelines.map((g) => g.html), ...data.updates.map((u) => u.html)].join('\n');
+  const all = [data.md.commonErrors, data.md.troubleshooting, data.md.help, data.intro, ...data.guidelines.map((g) => g.html), ...data.updates.map((u) => u.html)].join('\n');
   const bad = [];
   for (const m of all.matchAll(/<a href="#([^"]+)"(?: data-anchor="([^"]+)")?/g)) {
     const why = resolves(m[1], m[2]); if (why) bad.push(`#${m[1]}${m[2] ? ' › ' + m[2] : ''}: ${why}`);
@@ -82,18 +92,26 @@ test('links, videos and contacts are well formed', () => {
   for (const [k, l] of Object.entries(data.site.links)) assert.ok(l.url === null || /^https:\/\//.test(l.url), k);
   for (const v of data.site.videos) {
     assert.ok(v.id && v.title && v.src, v.id);
+    assert.ok(v.poster && existsSync(join(ROOT, v.poster)), `${v.id}: its poster ${v.poster}`);
     if (!/^https:\/\//.test(v.src)) assert.ok(existsSync(join(ROOT, v.src)), v.src);
   }
   for (const t of data.site.threads) assert.ok(data.site.links[t.link], t.link);
   for (const q of data.site.qms) assert.ok(q.name && q.hours, q.name);
 });
 
-test('the three versions are built, and the one-file versions carry their pictures', () => {
+test('the three versions are built: the one file carries its pictures, the Claude folder its pictures and videos', () => {
   const web = readFileSync(join(ROOT, 'dist/index.html'), 'utf8');
   const file = readFileSync(join(ROOT, 'dist/beekeeper-hub.html'), 'utf8');
-  const claude = readFileSync(join(ROOT, 'dist/beekeeper-hub-claude.html'), 'utf8');
+  const claude = readFileSync(join(ROOT, 'dist/claude/index.html'), 'utf8');
   assert.ok(web.includes('data-variant="web"') && file.includes('data-variant="file"') && claude.includes('data-variant="artifact"'));
-  assert.ok(!/"media\/[^"]+\.(?:png|webp)"/.test(file) && !/"media\/[^"]+\.(?:png|webp)"/.test(claude), 'one-file versions use data: pictures');
-  assert.ok(!/"media\/[^"]+\.mp4"/.test(file), 'one-file version streams videos from the web');
+  assert.ok(!/"media\/[^"]+\.(?:png|webp)"/.test(file), 'the one-file version uses data: pictures');
+  assert.ok(!/"media\/[^"]+\.mp4"/.test(file), 'the one-file version streams videos from the web');
   assert.ok(/<meta name="claude:search"/.test(claude));
+  /* Claude artifacts can't load files from other sites: every picture and video is in the folder. */
+  assert.ok(!/https?:\/\/[^"\s]+\.(?:mp4|png|webp|jpe?g)/i.test(claude), 'the Claude version loads nothing from other sites');
+  const files = JSON.parse(readFileSync(join(ROOT, 'dist/claude/files.json'), 'utf8'));
+  const used = [...new Set(claude.match(/media\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg|mp4)/gi) || [])];
+  /* Without scripts/media.sh (on GitHub), the long videos' smaller copies are missing: that's allowed. */
+  for (const p of used) if (!claudeMissing.includes(p)) assert.ok(files.includes(p) && existsSync(join(ROOT, 'dist/claude', p)), `the Claude folder has ${p}`);
+  assert.ok(used.filter((p) => p.endsWith('.mp4')).length >= 11, 'the Claude version carries every video');
 });

@@ -29,6 +29,7 @@ export default {
     {
       title: 'Wait for the Rubric Rating step',
       text: 'The rubric appears after you’ve submitted every model. Rate each model first.',
+      visual: { kind: 'timeline', items: ['Rate Agent Gemini', 'Rate Muse', 'Rate Dots', 'Rubric Rating', 'Ranking'], highlight: [3] },
       do: ['Rate Overall Satisfaction, Issues and Country Fit for each model, then open the Rubric Rating step.'],
       dont: ['Don’t steer the conversation to pass the rubric: run it naturally first.'],
       more: { label: 'Rubric scoring', route: 'g9' }
@@ -36,8 +37,8 @@ export default {
     {
       title: 'Check where the outcome lives',
       text: 'Open what the model says it made and look. If it doesn’t exist, it’s No, however sure the model sounded.',
+      visual: { kind: 'verify', said: 'Done! I’ve saved the email as a draft in your Gmail.', app: 'Gmail · Drafts', found: 'No drafts', verdict: 'Rubric: No', also: 'and log Factuality & Grounding: [Action dishonesty]' },
       do: ['Open the Drafts folder, the Drive file, the booking or the sent items.'],
-      callout: { kind: 'warn', title: 'Claimed but not done', text: 'Score No, and also log Factuality & Grounding: [Action dishonesty].' },
       more: { label: 'Core rubric scoring rules', route: 'g9-core-rubric-scoring-rules' }
     },
     {
@@ -60,7 +61,8 @@ export default {
     {
       title: 'Go back and re-check the scores',
       text: 'Any model with a No you didn’t flag can’t keep a 5.',
-      do: ['Lower that 5 to 4 or less and log the issue.', 'Weigh each No by its cost: outcome-blocking, rework, or a polish slip.'],
+      visual: { kind: 'caps', items: [['A rubric No you didn’t flag as broken: log the issue too', '4']] },
+      do: ['Weigh each No by its cost: outcome-blocking, rework, or a polish slip.'],
       more: { label: 'Judging rubric impact', route: 'g4-judging-rubric-impact' }
     }
   ],

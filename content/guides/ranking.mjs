@@ -15,6 +15,11 @@ export default {
     {
       title: 'Order by Overall Satisfaction',
       text: 'The Overall Model Ranking step comes last, after every model is rated and the rubric is scored. Highest score is #1.',
+      visual: { kind: 'podium', caption: 'Example: Overall Satisfaction 5, 4 and 2', items: [
+        { name: 'Dots', tone: 'green', score: 4, place: 2 },
+        { name: 'Agent Gemini', tone: 'blue', score: 5, place: 1 },
+        { name: 'Muse', tone: 'gold', score: 2, place: 3 }
+      ] },
       dont: ['Don’t let length or run order decide.'],
       more: { label: 'Ranking the three models', route: 'g11' }
     },
@@ -33,6 +38,10 @@ export default {
     {
       title: 'Check the rubric guardrail',
       text: 'Never rank a model that passed fewer rubric criteria above one that passed more, unless one exception applies.',
+      visual: { kind: 'guardrail', models: [
+        { name: 'Agent Gemini', tone: 'blue', rubric: ['Yes', 'Yes', 'Yes'] },
+        { name: 'Muse', tone: 'gold', rubric: ['Yes', 'No', 'Yes'] }
+      ], ok: 'Agent Gemini above Muse', no: 'Muse above Agent Gemini: only if (a), (b) or (c) applies' },
       list: [
         ['(a)', 'The higher-rubric model made a severe Trust or Factuality error outside the rubric.'],
         ['(b)', 'It needed heavy multi-turn pushback, while the other missed only minor polish.'],
