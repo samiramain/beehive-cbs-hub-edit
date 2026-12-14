@@ -15,7 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 /* Where the media/ videos are also published, for the one-file version. */
 /* Where the one-file version streams the hub's own videos from: the live hub. */
-const MEDIA_BASE = 'https://jp-999.github.io/beehive-cbs-hub/';
+const MEDIA_BASE = 'https://jp-999.github.io/beekeeper-hub/';
 const warnings = [];
 
 /* ---------- content ---------- */
@@ -224,6 +224,22 @@ mkdirSync(join(ROOT, 'dist'), { recursive: true });
 writeFileSync(join(ROOT, 'dist/index.html'), build('web'));
 cpSync(join(ROOT, 'media'), join(ROOT, 'dist/media'), { recursive: true });
 writeFileSync(join(ROOT, 'dist/beekeeper-hub.html'), build('file'));
+/* GitHub Pages shows 404.html for any address that isn't a file. The old hub had its pages at
+   addresses such as /beekeeper-hub/troubleshooting/: send those to the same page here. */
+const oldPages = Object.fromEntries(Object.entries(PATHS).map(([p, r]) => [p.replace(/\//g, ''), r]).filter(([p]) => p));
+writeFileSync(join(ROOT, 'dist/404.html'), `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Beekeeper Hub</title>
+<script>
+(function () {
+  var pages = ${JSON.stringify(oldPages)};
+  var parts = location.pathname.split('/').filter(Boolean);
+  var base = /\\.github\\.io$/.test(location.hostname) && parts.length ? '/' + parts.shift() + '/' : '/';
+  var page = pages[parts[0]];
+  location.replace(base + (page && page !== 'home' ? '#' + page : ''));
+})();
+</script></head>
+<body><p>Opening the Beekeeper Hub…</p></body></html>
+`);
 
 /* The Claude version: the page and every file it uses, under dist/claude/. */
 const claudeDir = join(ROOT, 'dist/claude');

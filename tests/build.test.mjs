@@ -117,6 +117,14 @@ test('the three versions are built: the one file carries its pictures, the Claud
   assert.ok(used.filter((p) => p.endsWith('.mp4')).length >= 11, 'the Claude version carries every video');
 });
 
+test('the old hub\'s addresses still lead to the same page', () => {
+  const html = readFileSync(join(ROOT, 'dist/404.html'), 'utf8');
+  const pages = JSON.parse(/var pages = (\{[^;]*\});/.exec(html)[1]);
+  assert.ok(Object.keys(pages).length >= 13, 'every old page has a new home');
+  for (const [p, r] of Object.entries(pages)) assert.equal(resolves(r), null, `/${p}/ leads to ${r}`);
+  assert.equal(pages.troubleshooting, 'troubleshooting'); assert.equal(pages.contact, 'help');
+});
+
 test('the one file streams each video from the live hub, from a file the website publishes', () => {
   const file = readFileSync(join(ROOT, 'dist/beekeeper-hub.html'), 'utf8');
   const streamed = [...new Set([...file.matchAll(/https?:\/\/[^"\\\s)]+?\.mp4/gi)].map((m) => m[0]))].filter((u) => u.startsWith(MEDIA_BASE));

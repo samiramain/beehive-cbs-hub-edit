@@ -6,7 +6,7 @@ Everything a Beekeeper contributor needs, **one step at a time**: set up, run an
 
 ## Open it
 
-- **Online:** https://jp-999.github.io/beehive-cbs-hub/ (published from the team's repository, jp-999/beehive-cbs-hub).
+- **Online:** https://jp-999.github.io/beekeeper-hub/ (published from the team's repository, jp-999/beekeeper-hub). Addresses from the old hub, such as /troubleshooting/, still open the same page.
 - **As one file:** `dist/beekeeper-hub.html` holds the whole hub, pictures included. Open it in any browser. Videos play in the page and stream from the live hub, so they need a connection.
 - **In Claude:** `dist/claude/` is the hub as a Claude artifact: the page plus its own copies of every picture and video (artifacts can't load files from other sites). Publish the whole folder; `dist/claude/files.json` lists its files.
 
